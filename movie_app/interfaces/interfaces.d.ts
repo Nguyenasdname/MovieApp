@@ -125,3 +125,8 @@ export interface KKPhimResponse {
   msg: string;
   episodes: KKPhimEpisode[];
 }
+
+export interface Genre {
+  id: number
+  name: string
+}

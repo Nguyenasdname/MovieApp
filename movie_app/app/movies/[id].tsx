@@ -93,7 +93,8 @@ const MovieDetails = () => {
     }
 
     const handleWatchMovie = () => {
-        if (!token) {
+        if (!token || token === '') {
+            console.log('noTOken')
             setIsLogin(false)
             return
         }

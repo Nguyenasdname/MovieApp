@@ -1,10 +1,16 @@
-import { View, Text, TouchableOpacity, Image, ActivityIndicator } from 'react-native'
-import React from 'react'
+import { View, Text, TouchableOpacity, Image, ActivityIndicator, Alert } from 'react-native'
+import React, { useEffect, useRef } from 'react'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { icons } from '@/constants/icons'
 import { images } from '@/constants/images'
 import { useGet } from '@/hooks/useGet'
 import { moviePackage, User } from '@/interfaces/interfaces'
+
+interface Transaction {
+    'Mô tả': string
+    'Giá trị': number
+    [key: string]: any // nếu có thêm các trường khác
+}
 
 const QrScreen = () => {
     const { packageId } = useLocalSearchParams()
@@ -18,14 +24,93 @@ const QrScreen = () => {
         data: user
     } = useGet<User>('/users/profile')
 
+
+
+    const randomCode = Math.random().toString(36).substring(2, 8)
+
+    const paymentInfor = `UserId${user?.userName}Code${randomCode}`
+    const paymentAmount = `${movie_package?.price}`
+    const QRImage = `https://img.vietqr.io/image/OCB-CASS0903210704-compact2.jpg?amount=${paymentAmount}&addInfo=${paymentInfor}&accountName=Nguyen Viet Nguyen`
+
+    // const checkPayment = async () => {
+    //     try {
+
+    //         const res = await fetch(
+    //             `https://script.google.com/macros/s/AKfycbxj-3eYlCmTW63LxUUPVi9QEUMA4kbb8tyWRoeVeslFY8Ymo0Yu6Sa_wmt3rQbfxrbP/exec`
+    //         )
+    //         const json = await res.json()
+    //         const transacation = json.data[json.data.length - 1]
+    //         const amount = transacation["Giá trị"]
+    //         const infor = transacation["Mô tả"]
+    //         if (res) {
+    //             console.log(infor)
+    //             console.log(amount)
+    //         }
+
+    //         if (paymentAmount === amount && paymentInfor.includes(infor)) {
+    //             Alert.alert('Thanh Toán Thành Công')
+    //             router.push('/(tabs)')
+    //             return true
+    //         }
+
+    //     } catch (err) {
+    //         console.log(err)
+    //     }
+    //     return false
+    // }
+
+
+    const checkPayment = async () => {
+        try {
+            const res = await fetch(
+                `https://script.google.com/macros/s/AKfycbxj-3eYlCmTW63LxUUPVi9QEUMA4kbb8tyWRoeVeslFY8Ymo0Yu6Sa_wmt3rQbfxrbP/exec`
+            )
+            const json = await res.json()
+            const transaction = json.data[json.data.length - 1]
+            const amount = transaction["Giá trị"]
+            const infor = transaction["Mô tả"]
+
+            console.log("Thông tin giao dịch:", infor)
+            console.log("Giá trị giao dịch:", amount)
+            console.log("Noi dung chuyen khoan:", paymentInfor)
+            console.log("Gia tri giao dich:", paymentAmount)
+
+            if (paymentAmount === amount && paymentInfor === infor) {
+                console.log('thanh toan thanh cong')
+                if (intervalRef.current) {
+                    clearInterval(intervalRef.current)
+                    intervalRef.current = null
+                }
+
+                Alert.alert('✅ Thanh Toán Thành Công')
+                router.push('/(tabs)')
+                return true
+            }
+        } catch (err) {
+            console.log("Lỗi khi kiểm tra thanh toán:", err)
+        }
+        return false
+    }
+
+    const intervalRef = useRef<number | null>(null)
+
+    useEffect(() => {
+        intervalRef.current = setInterval(() => {
+            checkPayment()
+        }, 5000)
+
+        return () => {
+            if (intervalRef.current) {
+                clearInterval(intervalRef.current)
+            }
+        }
+    }, [movie_package])
+
     if (loading) {
         return (
             <ActivityIndicator />
         )
     }
-
-    const paymentInfor = `UserId${user?.userName}PackageName${movie_package?.packageName}`
-    const paymentAmount = `${movie_package?.price}`
     return (
         <View className='bg-primary flex-1'>
             <View className='w-full flex-row justify-center mt-20 items-center'>
@@ -52,7 +137,7 @@ const QrScreen = () => {
             <View className='mb-5 mt-10'>
                 <Image
                     source={{
-                        uri: encodeURI(`https://img.vietqr.io/image/OCB-CASS0903210704-compact2.jpg?amount=${paymentAmount}&addInfo=${paymentInfor}&accountName=Nguyen Viet Nguyen`),
+                        uri: encodeURI(QRImage),
                     }}
                     style={{ width: '100%', height: 400 }}
                     resizeMode='contain'

@@ -5,6 +5,7 @@ const movie_packageSchema = mongoose.Schema({
     durations: Number,
     price: Number,
     benefits: String,
+    packageImg: String,
     createAt: { type: Date, default: Date.now }
 })
 

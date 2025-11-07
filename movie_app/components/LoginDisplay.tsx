@@ -63,6 +63,10 @@ const LoginDisplay = () => {
                                 <Text className="text-dark py-2">Profile</Text>
                                 <View className="bg-black h-[1px] w-full"></View>
                             </TouchableOpacity>
+                            <TouchableOpacity onPress={() => router.push('/other_tab/packageMovie')}>
+                                <Text className="text-dark py-2">Package</Text>
+                                <View className="bg-black h-[1px] w-full"></View>
+                            </TouchableOpacity>
                             <TouchableOpacity onPress={() => router.push('/')}>
                                 <Text className="text-dark py-2">Wishlist</Text>
                                 <View className="bg-black h-[1px] w-full"></View>

@@ -130,3 +130,12 @@ export interface Genre {
   id: number
   name: string
 }
+
+export interface moviePackage {
+  packageName: string,
+  durations: number,
+  price: number,
+  packageImg: string,
+  benefits: string,
+}
+

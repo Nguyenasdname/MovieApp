@@ -7,6 +7,7 @@ const userRouter = require('./modules/user/user.routes')
 const authRouter = require('./modules/auth/auth.routes')
 const metricsRouter = require('./modules/metrics/metrics.routes')
 const subscriptionRouter = require('./modules/subscription/subscription.routes')
+const movie_packageRouter = require('./modules/movie_package/movie_package.routes')
 
 connectDB()
 
@@ -23,6 +24,7 @@ app.use('/users', userRouter)
 app.use('/auth', authRouter)
 app.use('/metrics', metricsRouter)
 app.use('/subscription', subscriptionRouter)
+app.use('/movie_package', movie_packageRouter)
 
 const PORT = env.port || 3000
 app.listen(PORT, () => console.log(`Server is running on port: ${PORT}`))

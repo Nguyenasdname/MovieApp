@@ -1,32 +1,38 @@
 import { View, Text, TouchableOpacity, Image } from 'react-native'
 import React from 'react'
 import { Link } from 'expo-router'
-import MaskedView from '@react-native-masked-view/masked-view'
+import { moviePackage } from '@/interfaces/interfaces'
 import { images } from '@/constants/images'
 
-const PackageCard = () => {
+
+const PackageCard = ({ item }: { item: moviePackage }) => {
     return (
         <Link href={`/`} asChild>
-            <TouchableOpacity className="w-32 relative pl-5">
-                <Image
-
-                    className="w-32 h-48 rounded-lg"
-                    resizeMode={`cover`}
-                />
-
-                <View className="absolute bottom-9 -left-3.5 px-2 py-1 rounded-full">
-                    <MaskedView maskElement={
-                        <Text className="font-bold text-white text-6xl"></Text>
-                    }>
-                        <Image source={images.rankingGradient}
-                            className="size-14"
-                            resizeMode="cover"
-                        />
-                    </MaskedView>
+            <TouchableOpacity className="w-80 relative pl-2 pr-2 mb-[100px] border border-white">
+                {/* Ảnh đại diện gói phim */}
+                <View className="w-full h-[270px] bg-primary border border-black rounded-t-lg overflow-hidden mb-2">
+                    <Image
+                        source={{ uri: item.packageImg }} // hoặc item.image nếu có
+                        className="w-full h-full"
+                        resizeMode="contain"
+                    />
                 </View>
-                <Text className="text-sm font-bold mt-2 text-light-200" numberOfLines={2}>
-                    Package
-                </Text>
+
+                {/* Nội dung gói phim */}
+                <View className="bg-black/30 p-2 rounded-b-lg items-start">
+                    <Text className="text-sm font-bold text-light-200 text-center" numberOfLines={2}>
+                        {item.packageName}
+                    </Text>
+                    <Text className="text-xs text-start text-light-200 mt-1">
+                        {item.benefits}
+                    </Text>
+                    <Text className="text-xs text-light-200 text-center mt-1">
+                        {item.durations} days
+                    </Text>
+                    <Text className="text-xs text-light-200 text-center mt-1">
+                        {item.price.toLocaleString()}₫
+                    </Text>
+                </View>
             </TouchableOpacity>
         </Link>
     )

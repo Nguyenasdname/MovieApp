@@ -1,3 +1,4 @@
+import LoginDisplay from "@/components/LoginDisplay";
 import MovieCard from "@/components/MovieCard";
 import SearchBar from "@/components/SearchBar";
 import TrendingMovieCard from "@/components/TrendingMovieCard";
@@ -9,31 +10,10 @@ import { User } from "@/interfaces/interfaces";
 import { fetchMovies } from "@/services/api";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Link, useRouter } from 'expo-router';
-import { useEffect, useState } from "react";
-import { ActivityIndicator, FlatList, Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, FlatList, Image, ScrollView, Text, View } from "react-native";
 
 export default function Index() {
   const router = useRouter();
-  const [showMenu, setShowMenu] = useState(false)
-  const [isLogin, setIsLogin] = useState(false)
-
-  useEffect(() => {
-    const checkLogin = async () => {
-      const token = await AsyncStorage.getItem('token')
-      if (token) {
-        setIsLogin(true)
-      } else {
-        setIsLogin(false)
-      }
-    }
-    checkLogin()
-  }, [])
-
-  const {
-    data: user,
-    loading: userLoading,
-    error: userError
-  } = useGet<User>('/users/profile')
 
   const {
     data: trendingMovies,
@@ -49,12 +29,7 @@ export default function Index() {
     query: ''
   }))
 
-  const handleLogout = async () => {
-    console.log('Logging out...')
-    await AsyncStorage.clear()
-    setIsLogin(false)
-    router.replace('/(tabs)')
-  }
+
 
   return (
     <View className="flex-1 bg-primary relative">
@@ -72,41 +47,7 @@ export default function Index() {
             <Image source={icons.logo} className="w-12 h-10" />
           </View>
 
-          {isLogin && user ? (
-            <>
-              <TouchableOpacity className="w-10 h-10 bg-white rounded-full z-50"
-                onPress={() => setShowMenu(!showMenu)}
-              >
-                <Image
-                  source={{ uri: user.userImg }}
-                  className="w-10 h-10 rounded-full" />
-                <Text className="text-white">{user.userImg}</Text>
-              </TouchableOpacity>
-              {showMenu && (
-                <View className="absolute top-12 right-0 bg-accent rounded-lg shadow-lg z-50 p-3 w-40">
-                  <TouchableOpacity onPress={() => router.push('/(tabs)/profile')}>
-                    <Text className="text-dark py-2">Profile</Text>
-                    <View className="bg-black h-[1px] w-full"></View>
-                  </TouchableOpacity>
-                  <TouchableOpacity onPress={() => router.push('/')}>
-                    <Text className="text-dark py-2">Wishlist</Text>
-                    <View className="bg-black h-[1px] w-full"></View>
-                  </TouchableOpacity>
-                  <TouchableOpacity onPress={() => handleLogout()}>
-                    <Text className="text-dark py-2">Logout</Text>
-                  </TouchableOpacity>
-                </View>
-              )}
-            </>
-          ) : (
-            <TouchableOpacity className="bg-accent rounded-full px-6 py-2"
-              onPress={() => router.push('/(auth)/login')}
-            >
-              <Link href={`/(auth)/login`} asChild>
-                <Text className="text-dark font-semibold text-base tracking-wide">Login</Text>
-              </Link>
-            </TouchableOpacity>
-          )}
+          <LoginDisplay />
         </View>
 
         {moviesLoading || trendingLoading ? (
@@ -120,10 +61,6 @@ export default function Index() {
         ) : (
           <>
             <View className="flex-1 mt-5 ">
-              <SearchBar
-                onPress={() => router.push("/search")}
-                placeholder='Search for a movie...'
-              />
               {trendingMovies && (
                 <View className="mt-10">
                   <Text className="text-lg text-white font-bold mt-3">Trending Movies</Text>

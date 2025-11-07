@@ -1,16 +1,20 @@
+import FilterBar from '@/components/FilterBar'
 import MovieCard from '@/components/MovieCard'
 import SearchBar from "@/components/SearchBar"
 import { icons } from '@/constants/icons'
 import { images } from '@/constants/images'
 import useFetch from '@/hooks/useFetch'
 import { usePost } from '@/hooks/usePost'
-import { fetchMovies } from '@/services/api'
+import { Genre } from '@/interfaces/interfaces'
+import { fetchGenres, fetchMovies } from '@/services/api'
 import React, { useEffect, useState } from 'react'
 import { ActivityIndicator, FlatList, Image, Text, View } from 'react-native'
 
 
 const Search = () => {
     const [searchQuery, setSearchQuery] = useState('')
+    const [selectedGenres, setSelectedGenres] = useState<number[]>([])
+
     const { postData } = usePost()
     const {
         data: movies,
@@ -19,32 +23,41 @@ const Search = () => {
         refetch: loadMovies,
         reset,
     } = useFetch(() => fetchMovies({
-        query: searchQuery
+        query: searchQuery,
+        genreIds: selectedGenres
     }), false)
 
+    const {
+        data: genres,
+        loading: genresLoading,
+    } = useFetch(() => fetchGenres())
+
     useEffect(() => {
-        const timeoutId = setTimeout(
-            async () => {
-                if (searchQuery.trim()) {
-                    await loadMovies()
-                } else {
-                    reset()
-                }
-            }, 500)
+        const timeoutId = setTimeout(async () => {
+            const hasQuery = searchQuery.trim().length > 0
+            const hasGenres = selectedGenres.length > 0
+
+            if (hasQuery || hasGenres) {
+                await loadMovies()
+            } else {
+                reset()
+            }
+        }, 500)
+
         return () => clearTimeout(timeoutId)
-    }, [searchQuery])
+    }, [searchQuery, selectedGenres])
+
 
     useEffect(() => {
         const sendMetrics = async () => {
             if (searchQuery.trim()) {
                 if (movies?.length > 0 && movies[0]) {
                     try {
-                        console.log(movies[0])
                         const res = await postData('/metrics/updateSearchCount', {
                             query: searchQuery,
                             movie: movies[0]
                         })
-                        if(!res) console.log('hell nah')
+                        if (!res) console.log('hell nah')
                     } catch (err) {
                         console.log(err)
                     }
@@ -57,7 +70,6 @@ const Search = () => {
         <View className='flex-1 bg-primary'>
             <Image source={images.bg} className="flex-1 absolute w-full z-0"
                 resizeMode='cover' />
-
             <FlatList
                 data={movies}
                 renderItem={({ item }) =>
@@ -83,6 +95,17 @@ const Search = () => {
                                 value={searchQuery}
                                 onChangeText={(text: string) => setSearchQuery(text)}
                             />
+
+                            {genres && (
+                                <FilterBar<Genre>
+                                    title='Genre'
+                                    items={genres}
+                                    selected={selectedGenres}
+                                    onChange={(updated) => setSelectedGenres(updated as number[])}
+                                    getLabel={(g) => g.name}
+                                    getValue={(g) => g.id}
+                                />
+                            )}
                         </View>
                         {loading && (
                             <ActivityIndicator size='large' color='#0000ff' className='my-5' />
@@ -104,7 +127,9 @@ const Search = () => {
                     !loading && !error ? (
                         <View className='mt-10 px-5'>
                             <Text className='text-center text-gray-500'>
-                                {searchQuery.trim() ? 'No movies found' : 'Search for a movies'}
+                                {(searchQuery.trim() || selectedGenres.length > 0)
+                                    ? 'No movies found'
+                                    : 'Search or filter to find movies'}
                             </Text>
                         </View>
                     ) : null

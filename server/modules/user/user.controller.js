@@ -1,7 +1,7 @@
 const userService = require('./user.service')
 
-exports.getListUsers = async (req, res) => {
-    const users = userService.getListUsers()
+exports.getAllUser = async (req, res) => {
+    const users = await userService.getAllUser()
     res.json(users)
 }
 

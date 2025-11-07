@@ -7,7 +7,7 @@ import { images } from '@/constants/images'
 
 const PackageCard = ({ item }: { item: moviePackage }) => {
     return (
-        <Link href={`/`} asChild>
+        <Link href={`/other_tab/qrScreen?packageId=${item._id}`} asChild>
             <TouchableOpacity className="w-80 relative pl-2 pr-2 mb-[100px] border border-white">
                 {/* Ảnh đại diện gói phim */}
                 <View className="w-full h-[270px] bg-primary border border-black rounded-t-lg overflow-hidden mb-2">

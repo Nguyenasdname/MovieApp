@@ -2,7 +2,7 @@ const mongoose = require('mongoose')
 
 const paymentSchema = mongoose.Schema({
     userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
-    subscriptionId: { type: mongoose.Schema.Types.ObjectId, ref: 'Subscription' },
+    // subscriptionId: { type: mongoose.Schema.Types.ObjectId, ref: 'Subscription' },
     paymentAmount: Number,
     paymentMethod: String,
     createdAt: { type: Date, default: Date.now }

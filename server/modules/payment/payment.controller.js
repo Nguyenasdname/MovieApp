@@ -3,11 +3,12 @@ const Payment = require('./payment.model')
 exports.makeAPayment = async (req, res) => {
     try {
         const userId = req.user.id
-        const { subscriptionId, amount } = req.body
+        console.log(userId)
+        if (!userId) return res.json({ message: `Not Found` })
+        const { amount } = req.body
 
         const newPayment = new Payment({
             userId,
-            subscriptionId,
             paymentAmount: amount,
             paymentMethod: 'Qr Code',
         })
@@ -18,6 +19,6 @@ exports.makeAPayment = async (req, res) => {
             payment: newPayment
         })
     } catch (err) {
-
+        console.error(err)
     }
 }

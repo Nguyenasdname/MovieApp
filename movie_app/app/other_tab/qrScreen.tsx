@@ -5,6 +5,7 @@ import { icons } from '@/constants/icons'
 import { images } from '@/constants/images'
 import { useGet } from '@/hooks/useGet'
 import { moviePackage, User } from '@/interfaces/interfaces'
+import { usePost } from '@/hooks/usePost'
 
 interface Transaction {
     'Mô tả': string
@@ -15,6 +16,7 @@ interface Transaction {
 const QrScreen = () => {
     const { packageId } = useLocalSearchParams()
     const router = useRouter()
+    const { postData } = usePost()
     const {
         data: movie_package,
         loading
@@ -29,7 +31,7 @@ const QrScreen = () => {
     const randomCode = Math.random().toString(36).substring(2, 8)
 
     const paymentInfor = `UserId${user?.userName}Code${randomCode}`
-    const paymentAmount = `${movie_package?.price}`
+    const paymentAmount = movie_package?.price
     const QRImage = `https://img.vietqr.io/image/OCB-CASS0903210704-compact2.jpg?amount=${paymentAmount}&addInfo=${paymentInfor}&accountName=Nguyen Viet Nguyen`
 
     // const checkPayment = async () => {
@@ -75,16 +77,26 @@ const QrScreen = () => {
             console.log("Noi dung chuyen khoan:", paymentInfor)
             console.log("Gia tri giao dich:", paymentAmount)
 
-            if (paymentAmount === amount && paymentInfor === infor) {
+            if (paymentAmount === amount && infor.includes(paymentInfor)) {
                 console.log('thanh toan thanh cong')
                 if (intervalRef.current) {
                     clearInterval(intervalRef.current)
                     intervalRef.current = null
                 }
+                await postData('/subscription', {
+                    movie_packageId: packageId
+                })
 
-                Alert.alert('✅ Thanh Toán Thành Công')
-                router.push('/(tabs)')
-                return true
+                const res = await postData('/payment', {
+                    amount: paymentAmount
+                })
+                if (res) {
+                    Alert.alert('Thanh Toán Thành Công')
+                    router.push('/(tabs)')
+                    return true
+                }
+
+
             }
         } catch (err) {
             console.log("Lỗi khi kiểm tra thanh toán:", err)

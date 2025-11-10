@@ -15,7 +15,7 @@ const Profile = () => {
             const checkAuth = async () => {
                 const token = await AsyncStorage.getItem('token')
                 if (!token) {
-                    router.replace('/(auth)/login') // dùng replace để không quay lại được
+                    router.push('/(auth)/login') // dùng replace để không quay lại được
                 } else {
                     setIsAuthen(true)
                 }

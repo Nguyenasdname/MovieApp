@@ -3,18 +3,37 @@ import { icons } from '@/constants/icons';
 import { images } from '@/constants/images';
 import { useGet } from '@/hooks/useGet';
 import { moviePackage } from '@/interfaces/interfaces';
-import { useRouter } from 'expo-router';
-import React from 'react';
-import { View, Text, TouchableOpacity, ScrollView, Image, FlatList, ActivityIndicator } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useFocusEffect, useRouter } from 'expo-router';
+import React, { useState } from 'react';
+import { View, Text, TouchableOpacity, ScrollView, Image, FlatList, ActivityIndicator, Alert } from 'react-native';
 
 const PackageMovie = () => {
     const router = useRouter()
+    const [isAuthen, setIsAuthen] = useState<boolean | null>(null)
     const {
         data: moviePackages,
         loading
     } = useGet<moviePackage[]>('/movie_package')
 
-    if (loading) {
+
+
+    useFocusEffect(
+        React.useCallback(() => {
+            const checkAuth = async () => {
+                const token = await AsyncStorage.getItem('token')
+                if (!token) {
+                    Alert.alert('Login First')
+                    router.push('/(auth)/login') // dùng replace để không quay lại được
+                } else {
+                    setIsAuthen(true)
+                }
+            }
+            checkAuth()
+        }, [])
+    )
+
+    if (loading || isAuthen === null) {
         return (
             <ActivityIndicator />
         )

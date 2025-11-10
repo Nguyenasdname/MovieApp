@@ -1,4 +1,5 @@
 const userService = require('./user.service')
+const User = require('./user.model')
 
 exports.getAllUser = async (req, res) => {
     const users = await userService.getAllUser()
@@ -17,5 +18,42 @@ exports.getUserProfile = async (req, res) => {
         res.json(user)
     } catch (err) {
 
+    }
+}
+
+exports.banUser = async (req, res) => {
+    const { userId } = req.params
+    try {
+        const user = await User.findById(userId)
+        user.userStatus = 'Banned'
+        await user.save()
+        res.json(user)
+    } catch (err) {
+        console.error(err)
+    }
+}
+
+exports.unBanUser = async (req, res) => {
+    const { userId } = req.params
+    try {
+        const user = await User.findById(userId)
+        user.userStatus = 'Active'
+        await user.save()
+        res.json(user)
+    } catch (err) {
+        console.error(err)
+    }
+}
+
+exports.updateRole = async (req, res) => {
+    const { userId } = req.params
+    const { role } = req.body
+    try {
+        const user = await User.findById(userId)
+        user.userRole = role
+        await user.save()
+        res.json(user)
+    } catch (err) {
+        console.error(err)
     }
 }

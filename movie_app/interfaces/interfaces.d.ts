@@ -132,6 +132,7 @@ export interface Genre {
 }
 
 export interface moviePackage {
+  _id: string,
   packageName: string,
   durations: number,
   price: number,

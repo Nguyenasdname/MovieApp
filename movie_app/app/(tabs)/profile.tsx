@@ -1,36 +1,38 @@
 import { View, Text, Image, TouchableOpacity, ActivityIndicator } from 'react-native'
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useGet } from '@/hooks/useGet'
 import { User } from '@/interfaces/interfaces'
-import { useRouter } from 'expo-router'
+import { useFocusEffect, useRouter } from 'expo-router'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { images } from '@/constants/images'
 
 const Profile = () => {
     const router = useRouter()
+    const [isAuthen, setIsAuthen] = useState<boolean | null>(null)
+
+    useFocusEffect(
+        React.useCallback(() => {
+            const checkAuth = async () => {
+                const token = await AsyncStorage.getItem('token')
+                if (!token) {
+                    router.push('/(auth)/login') // dùng replace để không quay lại được
+                } else {
+                    setIsAuthen(true)
+                }
+            }
+            checkAuth()
+        }, [])
+    )
+
     const {
         data: user,
         loading: userLoading,
-        error: userError,
-    } = useGet<User>('/users/profile')
+    } = useGet<User>(isAuthen ? '/users/profile' : 'null')
 
-    useEffect(() => {
-        const handle = async () => {
-            const token = await AsyncStorage.getItem('token')
-            if (!token) {
-                router.push('/(auth)/login')
-            }
-        }
-        handle()
-    }, [])
-
-
-
-    if (userLoading) {
-        return (
-            <ActivityIndicator />
-        )
+    if (isAuthen === null || userLoading) {
+        return <ActivityIndicator />
     }
+
     return (
         <>
             <View className="flex-1 bg-primary py-10 justify-center items-center relative">

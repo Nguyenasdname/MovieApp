@@ -1,7 +1,7 @@
 import { usePost } from "@/hooks/usePost"
 import { Link, useRouter } from "expo-router"
 import { useState } from "react"
-import { Alert, Image, ScrollView, Text, TouchableOpacity, View } from "react-native"
+import { ActivityIndicator, Alert, Image, ScrollView, Text, TouchableOpacity, View } from "react-native"
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { icons } from "@/constants/icons";
 import Field from "./Field";
@@ -95,6 +95,7 @@ const AuthForm = ({ type }: { type: 'login' | 'register' }) => {
             if (res.token) {
                 await AsyncStorage.setItem('token', res.token)
                 await AsyncStorage.setItem('email', res.email)
+                router.push('/(auth)/verifyOTP')
             }
         } catch (err: any) {
             console.log(err.response?.data)
@@ -163,14 +164,22 @@ const AuthForm = ({ type }: { type: 'login' | 'register' }) => {
                             </Text>
                         </Link>
                     </View>
+                    <View className="mt-5 flex-row justify-center">
+                        <Link href={`/(tabs)`}>
+                            <Text className="text-white font-semibold text-sm underline">
+                                Continue as guest
+                            </Text>
+                        </Link>
+                    </View>
                 </View>
             )}
 
             {type === 'register' && (
                 <ScrollView className="flex-1 mb-20">
-                    <View className="mx-5">
+                    <View className="mx-5 mt-[100px]">
                         <View className="items-center mb-10">
-                            <Text className="text-black font-semibold text-4xl">Create Account</Text>
+                            <Image source={icons.logo} className="w-12 h-10 mb-5" />
+                            <Text className="text-white font-semibold text-4xl">Create An Acoout</Text>
                         </View>
 
                         <View className="mb-5">
@@ -221,21 +230,19 @@ const AuthForm = ({ type }: { type: 'login' | 'register' }) => {
                             className="bg-yellow-400 border border-black rounded-full flex justify-center py-5"
                             onPress={() => handleRegister()}
                         >
-                            <Text className="text-center">Register</Text>
+                            {loading ? (
+                                <ActivityIndicator />
+                            ) : (
+                                <Text className="text-center">Register</Text>
+                            )}
                         </TouchableOpacity>
 
-                        <View className="mt-8 flex-row justify-between items-center mx-2">
-                            <View className="h-[1px] w-40 bg-black"></View>
-                            <Text className="text-black font-semibold text-sm">or</Text>
-                            <View className="h-[1px] w-40 bg-black"></View>
-                        </View>
-
                         <View className="mt-5 flex-row justify-center">
-                            <Text className="text-dark font-semibold text-sm mr-1">
+                            <Text className="text-white font-semibold text-sm mr-1">
                                 Already Have An Account?
                             </Text>
                             <Link href={`/(auth)/login`}>
-                                <Text className="text-black font-semibold text-sm underline">
+                                <Text className="text-white font-semibold text-sm underline">
                                     Login
                                 </Text>
                             </Link>

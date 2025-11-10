@@ -6,18 +6,18 @@ export const useGet = <T = any>(enpoint: string) => {
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState<Error | null>(null)
 
-    useEffect(() => {
-        const fetchData = async () => {
-            try {
-                const res = await api.get<T>(enpoint)
-                setData(res.data)
-            } catch (err) {
-                setError(err instanceof Error ? err : new Error('An Error Occurred'))
-            } finally {
-                setLoading(false)
-            }
+    const fetchData = async () => {
+        try {
+            const res = await api.get<T>(enpoint)
+            setData(res.data)
+        } catch (err) {
+            setError(err instanceof Error ? err : new Error('An Error Occurred'))
+        } finally {
+            setLoading(false)
         }
+    }
+    useEffect(() => {
         fetchData()
     }, [enpoint])
-    return { data, loading, error }
+    return { data, loading, error, refetch: fetchData }
 }

@@ -261,7 +261,7 @@ const MovieDetails = () => {
                                     className="bg-white px-4 py-2 rounded-md"
                                     onPress={() => {
                                         handleOnClose();
-                                        router.push('/(auth)/login');
+                                        router.push('/other_tab/packageMovie');
                                     }}
                                 >
                                     <Text className="text-black font-semibold">View Packages</Text>
@@ -288,7 +288,7 @@ const MovieDetails = () => {
                                     className="bg-yellow-400 px-4 py-2 rounded-md"
                                     onPress={() => {
                                         handleOnClose();
-                                        router.push(`/(auth)/login`);
+                                        router.push(`/other_tab/packageMovie`);
                                     }}
                                 >
                                     <Text className="text-black font-semibold">Explore Packages</Text>

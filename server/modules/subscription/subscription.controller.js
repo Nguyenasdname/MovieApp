@@ -51,11 +51,7 @@ exports.getSubscrpition = async (req, res) => {
         const now = new Date()
         const isActive = sub.expiresAt > now
 
-        res.json({
-            package: sub.movie_packageId.packageName,
-            expiresAt: sub.expiresAt,
-            isActive: isActive,
-        })
+        res.json(sub)
     } catch (err) {
         console.error(err)
     }

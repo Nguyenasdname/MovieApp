@@ -22,3 +22,12 @@ exports.makeAPayment = async (req, res) => {
         console.error(err)
     }
 }
+
+exports.getAllPaymentRevenue = async (req, res) => {
+    try {
+        const payments = await Payment.find()
+        res.json(payments)
+    } catch (err) {
+        console.error(err)
+    }
+}

@@ -140,3 +140,17 @@ export interface moviePackage {
   benefits: string,
 }
 
+export interface subscriptionInterface {
+  _id: string,
+  userId: string,
+  movie_packageId: moviePackage,
+  expiresAt: string
+}
+
+export interface paymentRevenueInterface {
+  _id: string;
+  userId: string;
+  paymentAmount: number;
+  paymentMethod: string;
+  createdAt: string;
+}
